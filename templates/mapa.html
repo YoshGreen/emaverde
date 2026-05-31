@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header mb-3">
+    <div>
+        <h3><i class="bi bi-geo-alt-fill text-success me-2"></i>Mapa Espacial — Áreas Verdes</h3>
+        <small class="text-muted">Geometrías PostGIS renderizadas en tiempo real · EPSG:4326</small>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-verde" id="btnParques" onclick="toggleLayer('parques')">
+            <i class="bi bi-tree me-1"></i>Parques
+        </button>
+        <button class="btn btn-sm btn-outline-primary" id="btnEquip" onclick="toggleLayer('equipamiento')">
+            <i class="bi bi-lamp me-1"></i>Equipamiento
+        </button>
+    </div>
+</div>
+
+<!-- Leyenda -->
+<div class="row g-3 mb-3">
+    <div class="col-md-9">
+        <div class="card" style="height: 500px; padding:0; overflow:hidden;">
+            <div id="mapa" style="width:100%; height:100%; border-radius: 14px;"></div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-header verde"><i class="bi bi-info-circle me-2"></i>Información</div>
+            <div class="card-body" id="panelInfo">
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-cursor display-4 d-block mb-2 text-success"></i>
+                    <small>Haz clic sobre un parque para ver sus detalles</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Leyenda visual -->
+<div class="card">
+    <div class="card-body py-2 px-3">
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+            <strong class="small text-muted me-2"><i class="bi bi-palette me-1"></i>Leyenda:</strong>
+            <span class="d-flex align-items-center gap-1 small">
+                <span style="width:16px;height:16px;background:#2e8b57;border-radius:3px;display:inline-block;"></span>
+                Bueno / Óptimo
+            </span>
+            <span class="d-flex align-items-center gap-1 small">
+                <span style="width:16px;height:16px;background:#f57c00;border-radius:3px;display:inline-block;"></span>
+                Regular
+            </span>
+            <span class="d-flex align-items-center gap-1 small">
+                <span style="width:16px;height:16px;background:#c62828;border-radius:3px;display:inline-block;"></span>
+                Deteriorado / Crítico
+            </span>
+            <span class="d-flex align-items-center gap-1 small">
+                <span style="width:12px;height:12px;background:#1976D2;border-radius:50%;display:inline-block;"></span>
+                Equipo Operativo
+            </span>
+            <span class="d-flex align-items-center gap-1 small">
+                <span style="width:12px;height:12px;background:#c62828;border-radius:50%;display:inline-block;"></span>
+                Equipo Dañado
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Leaflet CSS + JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+    #mapa { z-index: 0; }
+    .leaflet-popup-content-wrapper {
+        border-radius: 12px;
+        font-family: 'Outfit', sans-serif;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+    .popup-titulo { font-weight: 700; color: #0d2b18; font-size: 1rem; }
+    .popup-row { font-size: 0.83rem; color: #444; margin: 3px 0; }
+    .popup-badge {
+        display: inline-block; padding: 2px 10px;
+        border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+    }
+</style>
+
+<script>
+// ── Inicializar mapa centrado en La Paz ──
+const map = L.map('mapa').setView([-16.505, -68.12], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap · EMAVERDE 2026',
+    maxZoom: 18
+}).addTo(map);
+
+// ── Capas ──
+let layerParques     = null;
+let layerEquipamiento = null;
+let capasActivas     = { parques: true, equipamiento: false };
+
+// ── Colores según estado de conservación ──
+function colorParque(estado) {
+    const e = (estado || '').toLowerCase();
+    if (e.includes('bueno') || e.includes('óptimo') || e.includes('optimo')) return '#2e8b57';
+    if (e.includes('regular') || e.includes('medio'))                        return '#f57c00';
+    return '#c62828';
+}
+
+// ── Cargar parques GeoJSON ──
+function cargarParques() {
+    fetch('/api/parques_geojson')
+        .then(r => r.json())
+        .then(data => {
+            layerParques = L.geoJSON(data, {
+                style: function(feature) {
+                    const color = colorParque(feature.properties.estado);
+                    return {
+                        fillColor: color, color: color,
+                        weight: 2, opacity: 0.9,
+                        fillOpacity: 0.35
+                    };
+                },
+                onEachFeature: function(feature, layer) {
+                    const p = feature.properties;
+                    const color = colorParque(p.estado);
+                    const areaHa = (p.area_m2 / 10000).toFixed(4);
+                    layer.bindPopup(`
+                        <div style="min-width:200px;">
+                            <div class="popup-titulo">🌳 ${p.nombre}</div>
+                            <hr style="margin:6px 0;">
+                            <div class="popup-row"><b>Tipo:</b> ${p.tipo}</div>
+                            <div class="popup-row"><b>Macrodistrito:</b> ${p.macrodistrito}</div>
+                            <div class="popup-row"><b>Área:</b> ${p.area_m2.toLocaleString()} m² (${areaHa} ha)</div>
+                            <div class="popup-row mt-2">
+                                <span class="popup-badge" style="background:${color}22;color:${color};">
+                                    ${p.estado || 'Sin estado'}
+                                </span>
+                            </div>
+                        </div>
+                    `);
+                    layer.on('click', function() {
+                        mostrarInfo(p, areaHa, color);
+                    });
+                }
+            }).addTo(map);
+        })
+        .catch(err => console.error('Error cargando parques:', err));
+}
+
+// ── Cargar equipamiento (puntos) ──
+function cargarEquipamiento() {
+    fetch('/api/equipamiento_geojson')
+        .then(r => r.json())
+        .then(data => {
+            layerEquipamiento = L.geoJSON(data, {
+                pointToLayer: function(feature, latlng) {
+                    const color = feature.properties.estado === 'Operativo' ? '#1976D2' : '#c62828';
+                    return L.circleMarker(latlng, {
+                        radius: 7, fillColor: color,
+                        color: '#fff', weight: 2,
+                        opacity: 1, fillOpacity: 0.9
+                    });
+                },
+                onEachFeature: function(feature, layer) {
+                    const p = feature.properties;
+                    layer.bindPopup(`
+                        <div>
+                            <div class="popup-titulo">⚙ ${p.tipo}</div>
+                            <div class="popup-row"><b>Parque:</b> ${p.parque}</div>
+                            <div class="popup-row"><b>Estado:</b> ${p.estado}</div>
+                            <div class="popup-row"><b>ID:</b> ${p.id}</div>
+                        </div>
+                    `);
+                }
+            });
+        })
+        .catch(err => console.error('Error cargando equipamiento:', err));
+}
+
+// ── Panel de info lateral ──
+function mostrarInfo(p, areaHa, color) {
+    document.getElementById('panelInfo').innerHTML = `
+        <h6 class="fw-bold text-success">${p.nombre}</h6>
+        <hr>
+        <p class="small mb-1"><b>Tipo:</b> ${p.tipo}</p>
+        <p class="small mb-1"><b>Macrodistrito:</b> ${p.macrodistrito}</p>
+        <p class="small mb-1"><b>Distrito Nro.:</b> ${p.distrito}</p>
+        <p class="small mb-1"><b>Área Total:</b><br>
+            <span class="fw-bold">${p.area_m2.toLocaleString()} m²</span><br>
+            <span class="text-muted">${areaHa} hectáreas</span>
+        </p>
+        <div class="mt-2">
+            <span style="background:${color}22;color:${color};padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:600;">
+                ${p.estado || 'Sin estado'}
+            </span>
+        </div>
+        <a href="/parques" class="btn btn-verde btn-sm w-100 mt-3">
+            <i class="bi bi-list-ul me-1"></i>Ver lista de parques
+        </a>
+    `;
+}
+
+// ── Toggle capas ──
+function toggleLayer(capa) {
+    if (capa === 'parques') {
+        capasActivas.parques = !capasActivas.parques;
+        if (capasActivas.parques) {
+            if (!layerParques) cargarParques(); else layerParques.addTo(map);
+            document.getElementById('btnParques').className = 'btn btn-sm btn-verde';
+        } else {
+            if (layerParques) map.removeLayer(layerParques);
+            document.getElementById('btnParques').className = 'btn btn-sm btn-outline-success';
+        }
+    } else {
+        capasActivas.equipamiento = !capasActivas.equipamiento;
+        if (capasActivas.equipamiento) {
+            if (!layerEquipamiento) cargarEquipamiento().then(() => { if(layerEquipamiento) layerEquipamiento.addTo(map); });
+            else layerEquipamiento.addTo(map);
+            document.getElementById('btnEquip').className = 'btn btn-sm btn-primary';
+        } else {
+            if (layerEquipamiento) map.removeLayer(layerEquipamiento);
+            document.getElementById('btnEquip').className = 'btn btn-sm btn-outline-primary';
+        }
+    }
+}
+
+// Cargar parques por defecto al iniciar
+cargarParques();
+</script>
+{% endblock %}

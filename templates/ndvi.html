@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h3><i class="bi bi-moisture text-success me-2"></i>Monitoreo NDVI — Cobertura Vegetal</h3>
+        <small class="text-muted">Índice de Vegetación de Diferencia Normalizada · Datos Ráster PostGIS</small>
+    </div>
+    <button class="btn btn-verde" data-bs-toggle="modal" data-bs-target="#modalNdvi">
+        <i class="bi bi-plus-circle me-1"></i>Registrar Imagen
+    </button>
+</div>
+
+<!-- Explicación técnica -->
+<div class="card mb-4" style="background:linear-gradient(135deg,#0d2b18,#1a5c30);">
+    <div class="card-body py-3 px-4">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <i class="bi bi-satellite text-success" style="font-size:1.8rem;"></i>
+            </div>
+            <div class="col">
+                <p class="text-white mb-0 small">
+                    <strong class="text-success">Análisis Ráster PostGIS:</strong>
+                    El NDVI se calcula desde imágenes satelitales mediante
+                    <code class="text-success">ST_SummaryStats(capa_raster, 1)</code>.
+                    Valores &gt; 0.60 indican vegetación densa y saludable.
+                    Valores &lt; 0.40 señalan estrés vegetal crítico o deforestación activa.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cards de registros NDVI -->
+<div class="row g-3 mb-4">
+    {% for r in registros %}
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-bold text-success mb-3">
+                    <i class="bi bi-tree me-1"></i>{{ r[0] }}
+                </h6>
+                <!-- Barra de progreso NDVI -->
+                {% set ndvi = r[2] | float %}
+                {% set pct = (ndvi * 100) | int %}
+                {% if ndvi >= 0.6 %}
+                    {% set color = '#2e8b57' %}
+                    {% set estado = 'Muy Saludable' %}
+                    {% set badge = 'badge-operativo' %}
+                {% elif ndvi >= 0.4 %}
+                    {% set color = '#f57c00' %}
+                    {% set estado = 'Moderada' %}
+                    {% set badge = 'badge-urgente' %}
+                {% else %}
+                    {% set color = '#c62828' %}
+                    {% set estado = 'Estrés Crítico' %}
+                    {% set badge = 'badge-dañado' %}
+                {% endif %}
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small class="text-muted">NDVI</small>
+                        <strong style="color:{{ color }};">{{ r[2] }}</strong>
+                    </div>
+                    <div class="progress" style="height:10px;border-radius:10px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width:{{ pct }}%;background:{{ color }};border-radius:10px;"
+                             aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+                <span class="badge {{ badge }} mt-1">{{ estado }}</span>
+                <p class="small text-muted mt-2 mb-0">
+                    <i class="bi bi-calendar3 me-1"></i>{{ r[1] }}
+                </p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5 text-muted">
+        <i class="bi bi-moisture display-4 d-block mb-2"></i>
+        No hay registros NDVI en el sistema.
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Tabla detallada -->
+<div class="card">
+    <div class="card-header verde">
+        <i class="bi bi-table me-2"></i>Detalle de Registros Ráster
+        <code class="ms-2 text-white-50" style="font-size:0.75rem;">monitoreo_raster_vegetal</code>
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Parque</th>
+                    <th>Fecha Imagen</th>
+                    <th>NDVI Promedio</th>
+                    <th>Estado Salud</th>
+                    <th>Función PostGIS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in registros %}
+                <tr>
+                    <td class="fw-bold">{{ r[0] }}</td>
+                    <td><small>{{ r[1] }}</small></td>
+                    <td>
+                        <strong>{{ r[2] }}</strong>
+                    </td>
+                    <td>
+                        {% if r[3] == 'Muy Saludable' %}
+                            <span class="badge badge-operativo">{{ r[3] }}</span>
+                        {% elif r[3] == 'Moderada' %}
+                            <span class="badge badge-urgente">{{ r[3] }}</span>
+                        {% else %}
+                            <span class="badge badge-dañado">{{ r[3] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <code class="small text-success">ST_SummaryStats(capa_raster,1)</code>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">Sin registros</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Registrar NDVI -->
+<div class="modal fade" id="modalNdvi" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="/add_ndvi" method="POST">
+                <div class="modal-header" style="background:linear-gradient(135deg,#1a5c30,#2e8b57);color:white;">
+                    <h5 class="modal-title"><i class="bi bi-moisture me-2"></i>Registrar Monitoreo NDVI</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">ID Registro</label>
+                        <input type="text" name="id_raster" class="form-control"
+                               placeholder="Ej: RS005" maxlength="5" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Parque</label>
+                        <select name="id_parque" class="form-select" required>
+                            <option value="" disabled selected>Seleccione parque...</option>
+                            {% for p in parques %}
+                            <option value="{{ p[0] }}">{{ p[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Fecha de Imagen Satelital</label>
+                        <input type="date" name="fecha_imagen" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Índice NDVI Promedio</label>
+                        <input type="number" name="ndvi" class="form-control"
+                               placeholder="0.000 – 1.000" min="0" max="1" step="0.001" required>
+                        <small class="text-muted">Rango: 0.000 (sin vegetación) → 1.000 (vegetación muy densa)</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-verde fw-bold px-4">
+                        <i class="bi bi-check-circle me-1"></i>Guardar Registro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

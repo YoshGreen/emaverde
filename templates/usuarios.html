@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h3><i class="bi bi-people text-success me-2"></i>Personal EMAVERDE</h3>
+        <small class="text-muted">Administradores, Inspectores y Equipo de Mantenimiento</small>
+    </div>
+    {% if session.get('es_admin') %}
+    <button class="btn btn-verde" data-bs-toggle="modal" data-bs-target="#modalUsuario">
+        <i class="bi bi-person-plus me-1"></i>Nuevo Usuario
+    </button>
+    {% endif %}
+</div>
+
+<!-- Filtros rápidos por tipo -->
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <button class="btn btn-sm btn-verde" onclick="filtrar('todos')">Todos</button>
+    <button class="btn btn-sm btn-outline-success" onclick="filtrar('Administrador')">Administradores</button>
+    <button class="btn btn-sm btn-outline-primary" onclick="filtrar('Inspector')">Inspectores</button>
+    <button class="btn btn-sm btn-outline-warning" onclick="filtrar('Obrero')">Equipo Mantenimiento</button>
+</div>
+
+<div class="card">
+    <div class="card-header verde">
+        <i class="bi bi-person-badge me-2"></i>Personal Registrado ({{ usuarios|length }})
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0" id="tablaUsuarios">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre Completo</th>
+                        <th>C.I.</th>
+                        <th>Tipo / Rol</th>
+                        <th>Fecha Registro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr data-tipo="{{ u[3] }}">
+                        <td><small class="text-muted">{{ u[0] }}</small></td>
+                        <td class="fw-bold">{{ u[2] }}</td>
+                        <td><small>{{ u[1] }}</small></td>
+                        <td>
+                            {% if u[3] == 'Administrador' %}
+                                <span class="badge" style="background:#c62828;color:white;border-radius:20px;font-weight:600;">
+                                    <i class="bi bi-shield-fill me-1"></i>{{ u[3] }}
+                                </span>
+                            {% elif u[3] == 'Inspector' %}
+                                <span class="badge" style="background:#1565C0;color:white;border-radius:20px;font-weight:600;">
+                                    <i class="bi bi-binoculars me-1"></i>{{ u[3] }}
+                                </span>
+                            {% else %}
+                                <span class="badge badge-urgente">
+                                    <i class="bi bi-hammer me-1"></i>{{ u[3] }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ u[4] }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="bi bi-people display-4 d-block mb-2"></i>
+                            No hay usuarios registrados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Usuario (solo admin) -->
+{% if session.get('es_admin') %}
+<div class="modal fade" id="modalUsuario" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="/add_usuario" method="POST">
+                <div class="modal-header" style="background:linear-gradient(135deg,#1a5c30,#2e8b57);color:white;">
+                    <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Registrar Personal</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">ID Usuario</label>
+                            <input type="text" name="id" class="form-control"
+                                   placeholder="Ej: US010" maxlength="5" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">C.I.</label>
+                            <input type="text" name="ci" class="form-control"
+                                   placeholder="Ej: 8523697" maxlength="15" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Tipo / Rol</label>
+                            <select name="tipo" class="form-select" required id="selectTipo"
+                                    onchange="toggleEspecialidad(this.value)">
+                                <option value="" disabled selected>Seleccione...</option>
+                                <option value="Administrador">Administrador</option>
+                                <option value="Inspector">Inspector</option>
+                                <option value="Obrero">Obrero / Mantenimiento</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Nombre</label>
+                            <input type="text" name="nombre" class="form-control"
+                                   placeholder="Ej: Marco" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Apellido Paterno</label>
+                            <input type="text" name="paterno" class="form-control"
+                                   placeholder="Ej: Quispe" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Apellido Materno</label>
+                            <input type="text" name="materno" class="form-control"
+                                   placeholder="Ej: Flores">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Contraseña</label>
+                            <input type="password" name="pass" class="form-control"
+                                   placeholder="Contraseña de acceso" required>
+                        </div>
+                        <div class="col-md-6" id="divEspecialidad" style="display:none;">
+                            <label class="form-label fw-bold">Especialidad (Obrero)</label>
+                            <select name="especialidad" class="form-select">
+                                <option value="Jardinería Forestal">Jardinería Forestal</option>
+                                <option value="Electricista / Luminarias">Electricista / Luminarias</option>
+                                <option value="Soldadura e Infraestructura">Soldadura e Infraestructura</option>
+                                <option value="Limpieza y Desbroce">Limpieza y Desbroce</option>
+                                <option value="General">General</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-verde fw-bold px-4">
+                        <i class="bi bi-check-circle me-1"></i>Registrar Personal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% block scripts %}
+<script>
+function filtrar(tipo) {
+    const filas = document.querySelectorAll('#tablaUsuarios tbody tr[data-tipo]');
+    filas.forEach(f => {
+        f.style.display = (tipo === 'todos' || f.dataset.tipo === tipo) ? '' : 'none';
+    });
+}
+function toggleEspecialidad(tipo) {
+    document.getElementById('divEspecialidad').style.display = tipo === 'Obrero' ? '' : 'none';
+}
+</script>
+{% endblock %}
+
+{% endblock %}

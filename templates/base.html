@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 EMAVERDE — Áreas Verdes La Paz</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-oscuro:  #0d2b18;
+            --verde-medio:   #1a5c30;
+            --verde-claro:   #2e8b57;
+            --verde-accent:  #4caf50;
+            --verde-lima:    #76c442;
+            --tierra:        #8B6914;
+            --crema:         #f5f0e8;
+            --blanco:        #ffffff;
+            --gris-suave:    #f0f4f1;
+            --texto:         #1a2e1f;
+            --sombra:        rgba(13,43,24,0.12);
+        }
+
+        * { font-family: 'Outfit', sans-serif; }
+        
+        body {
+            background-color: var(--gris-suave);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(76,175,80,0.06) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(46,139,87,0.06) 0%, transparent 50%);
+            min-height: 100vh;
+            color: var(--texto);
+        }
+
+        /* ── NAVBAR ── */
+        .navbar-emaverde {
+            background: linear-gradient(135deg, var(--verde-oscuro) 0%, var(--verde-medio) 100%);
+            border-bottom: 3px solid var(--verde-lima);
+            padding: 0.6rem 0;
+            box-shadow: 0 4px 20px var(--sombra);
+        }
+        .navbar-brand {
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: var(--verde-lima) !important;
+            letter-spacing: 1px;
+        }
+        .navbar-brand span { color: rgba(255,255,255,0.7); font-weight: 400; }
+        .nav-link { 
+            color: rgba(255,255,255,0.82) !important; 
+            font-weight: 500;
+            font-size: 0.88rem;
+            transition: color .2s;
+        }
+        .nav-link:hover, .nav-link:focus { color: var(--verde-lima) !important; }
+        .dropdown-menu {
+            background: var(--verde-oscuro);
+            border: 1px solid rgba(118,196,66,0.25);
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+        .dropdown-item { color: rgba(255,255,255,0.78); font-size: 0.87rem; font-weight: 500; }
+        .dropdown-item:hover { background: rgba(118,196,66,0.15); color: var(--verde-lima); }
+        .dropdown-divider { border-color: rgba(255,255,255,0.1); }
+        .badge-sesion {
+            background: rgba(118,196,66,0.2);
+            border: 1px solid rgba(118,196,66,0.4);
+            color: var(--verde-lima);
+            font-size: 0.78rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ── CARDS GENERALES ── */
+        .card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 2px 16px var(--sombra);
+            transition: transform .2s, box-shadow .2s;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--sombra); }
+        .card-header {
+            border-radius: 14px 14px 0 0 !important;
+            border-bottom: none;
+            font-weight: 600;
+        }
+        .card-header.verde { background: linear-gradient(135deg, var(--verde-claro), var(--verde-medio)); color: white; }
+        .card-header.oscuro { background: var(--verde-oscuro); color: white; }
+
+        /* ── BOTONES ── */
+        .btn-verde {
+            background: linear-gradient(135deg, var(--verde-claro), var(--verde-accent));
+            border: none; color: white; font-weight: 600;
+            border-radius: 10px; transition: all .2s;
+        }
+        .btn-verde:hover { 
+            background: linear-gradient(135deg, var(--verde-accent), var(--verde-lima));
+            color: white; transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(76,175,80,0.4);
+        }
+
+        /* ── BADGES DE ESTADO ── */
+        .badge-operativo  { background: #d4edda; color: #155724; border-radius:20px; font-weight:600; }
+        .badge-dañado     { background: #f8d7da; color: #721c24; border-radius:20px; font-weight:600; }
+        .badge-urgente    { background: #fff3cd; color: #856404; border-radius:20px; font-weight:600; }
+        .badge-pendiente  { background: #e2e3e5; color: #383d41; border-radius:20px; font-weight:600; }
+        .badge-completado { background: #d4edda; color: #155724; border-radius:20px; font-weight:600; }
+
+        /* ── ALERTS ── */
+        .alert { border-radius: 12px; font-weight: 500; border: none; }
+
+        /* ── TABLES ── */
+        .table { border-radius: 10px; overflow: hidden; }
+        .table thead th {
+            background: var(--verde-oscuro);
+            color: rgba(255,255,255,0.9);
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            border: none;
+        }
+        .table tbody tr:hover { background: rgba(76,175,80,0.05); }
+
+        /* ── FORMS ── */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1.5px solid #d0ddd3;
+            font-size: 0.9rem;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--verde-claro);
+            box-shadow: 0 0 0 3px rgba(46,139,87,0.15);
+        }
+
+        /* ── MODAL ── */
+        .modal-content { border-radius: 16px; border: none; overflow: hidden; }
+        .modal-header { border-bottom: 2px solid rgba(0,0,0,0.06); }
+
+        /* ── FOOTER ── */
+        footer { border-top: 1px solid rgba(13,43,24,0.1); }
+
+        /* ── STAT CARDS ── */
+        .stat-card {
+            border-left: 4px solid var(--verde-claro);
+            background: white;
+            border-radius: 14px;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 2px 16px var(--sombra);
+        }
+        .stat-card .stat-number { font-size: 2rem; font-weight: 700; color: var(--verde-claro); line-height: 1; }
+        .stat-card .stat-label  { font-size: 0.8rem; color: #666; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            background: white;
+            border-radius: 14px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 16px var(--sombra);
+            border-left: 4px solid var(--verde-lima);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .page-header h3 { margin: 0; font-weight: 700; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-emaverde">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="/dashboard">
+            <i class="bi bi-tree-fill me-2"></i>EMAVERDE <span>· La Paz</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav me-auto gap-1">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/dashboard"><i class="bi bi-speedometer2 me-1"></i>Panel</a>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-map me-1"></i>Territorio
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/territorios"><i class="bi bi-building me-2"></i>Macrodistritos / Distritos</a></li>
+                        <li><a class="dropdown-item" href="/parques"><i class="bi bi-tree me-2"></i>Parques y Áreas Verdes</a></li>
+                        <li><a class="dropdown-item" href="/mapa"><i class="bi bi-geo-alt me-2"></i>Mapa Espacial (PostGIS)</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-tools me-1"></i>Operaciones
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/inspecciones"><i class="bi bi-clipboard-check me-2"></i>Inspecciones</a></li>
+                        <li><a class="dropdown-item" href="/ordenes"><i class="bi bi-wrench me-2"></i>Órdenes de Trabajo</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/equipamiento"><i class="bi bi-lamp me-2"></i>Equipamiento Urbano</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        <i class="bi bi-activity me-1"></i>Análisis
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/ndvi"><i class="bi bi-moisture me-2"></i>Monitoreo NDVI (Ráster)</a></li>
+                        <li><a class="dropdown-item" href="/analisis"><i class="bi bi-graph-up me-2"></i>Análisis Espacial PostGIS</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="/usuarios"><i class="bi bi-people me-1"></i>Personal</a>
+                </li>
+
+            </ul>
+
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge-sesion">
+                    <i class="bi bi-person-check me-1"></i>
+                    {{ session.get('nombre', 'Usuario') }}
+                </span>
+                <a href="/logout" class="btn btn-sm btn-outline-light" style="border-radius:8px; font-size:.8rem;">
+                    <i class="bi bi-box-arrow-right me-1"></i>Salir
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4 py-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm mb-3" role="alert">
+            <i class="bi {{ 'bi-check-circle-fill' if category == 'success' else 'bi-exclamation-triangle-fill' }} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+<footer class="text-center py-3 mt-4">
+    <small class="text-muted">
+        <i class="bi bi-leaf me-1 text-success"></i>
+        Sistema EMAVERDE — Gestión de Áreas Verdes · UMSA 2026 · PostgreSQL + PostGIS
+    </small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

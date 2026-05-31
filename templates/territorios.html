@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h3><i class="bi bi-building text-success me-2"></i>Macrodistritos y Distritos</h3>
+        <small class="text-muted">Organización territorial municipal de La Paz</small>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Macrodistritos -->
+    <div class="col-md-5">
+        <div class="card h-100">
+            <div class="card-header verde">
+                <i class="bi bi-map me-2"></i>Macrodistritos
+                <span class="badge bg-light text-dark ms-2">{{ macrodistritos|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Distritos</th>
+                            <th>Parques</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in macrodistritos %}
+                        <tr>
+                            <td><small class="text-muted">{{ m[0] }}</small></td>
+                            <td class="fw-bold">{{ m[1] }}</td>
+                            <td class="text-center">
+                                <span class="badge badge-operativo">{{ m[2] }}</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge badge-urgente">{{ m[3] }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Sin macrodistritos</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Distritos -->
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-header oscuro">
+                <i class="bi bi-geo me-2"></i>Distritos Municipales
+                <span class="badge bg-light text-dark ms-2">{{ distritos|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nro. Distrito</th>
+                            <th>Macrodistrito</th>
+                            <th>Parques</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in distritos %}
+                        <tr>
+                            <td><small class="text-muted">{{ d[0] }}</small></td>
+                            <td class="fw-bold text-center">Distrito {{ d[1] }}</td>
+                            <td>{{ d[2] }}</td>
+                            <td class="text-center">
+                                {% if d[3] > 0 %}
+                                    <span class="badge badge-operativo">{{ d[3] }}</span>
+                                {% else %}
+                                    <span class="badge badge-pendiente">0</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Sin distritos</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info geométrica -->
+    <div class="col-12">
+        <div class="card" style="background:linear-gradient(135deg,#0d2b18,#1a5c30);">
+            <div class="card-body py-3 px-4">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <i class="bi bi-info-circle text-success" style="font-size:1.5rem;"></i>
+                    </div>
+                    <div class="col">
+                        <p class="text-white mb-0 small">
+                            <strong class="text-success">Geometría territorial:</strong>
+                            Los macrodistritos y distritos almacenan geometría
+                            <code class="text-success">MULTIPOLYGON (EPSG:4326)</code> en PostGIS.
+                            Estas geometrías permiten usar
+                            <code class="text-success">ST_Contains</code> para detectar qué equipamiento
+                            pertenece a cada zona sin necesidad de claves foráneas explícitas.
+                        </p>
+                    </div>
+                    <div class="col-auto">
+                        <a href="/analisis" class="btn btn-sm btn-verde">
+                            <i class="bi bi-graph-up me-1"></i>Ver Análisis ST_Contains
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

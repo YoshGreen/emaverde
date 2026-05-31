@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h3><i class="bi bi-clipboard-check text-success me-2"></i>Registro de Inspecciones</h3>
+        <small class="text-muted">Control de campo por inspectores EMAVERDE</small>
+    </div>
+    <button class="btn btn-verde" data-bs-toggle="modal" data-bs-target="#modalInspeccion">
+        <i class="bi bi-plus-circle me-1"></i>Nueva Inspección
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-header verde">
+        <i class="bi bi-list-check me-2"></i>Historial de Inspecciones ({{ inspecciones|length }})
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Parque</th>
+                        <th>Inspector</th>
+                        <th>Fecha</th>
+                        <th>Observaciones</th>
+                        <th>Urgente</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ins in inspecciones %}
+                    <tr {% if ins[5] == 1 %}class="table-warning"{% endif %}>
+                        <td><small class="text-muted">{{ ins[0] }}</small></td>
+                        <td class="fw-bold small">{{ ins[1] }}</td>
+                        <td><small>{{ ins[2] }}</small></td>
+                        <td><small>{{ ins[3] }}</small></td>
+                        <td>
+                            <small class="text-muted" style="max-width:250px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                {{ ins[4] }}
+                            </small>
+                        </td>
+                        <td>
+                            {% if ins[5] == 1 %}
+                                <span class="badge badge-dañado">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>Sí
+                                </span>
+                            {% else %}
+                                <span class="badge badge-operativo">
+                                    <i class="bi bi-check me-1"></i>No
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <i class="bi bi-clipboard display-4 d-block mb-2"></i>
+                            No hay inspecciones registradas.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nueva Inspección -->
+<div class="modal fade" id="modalInspeccion" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="/add_inspeccion" method="POST">
+                <div class="modal-header" style="background:linear-gradient(135deg,#1a5c30,#2e8b57);color:white;">
+                    <h5 class="modal-title"><i class="bi bi-clipboard-plus me-2"></i>Registrar Inspección</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">ID Inspección</label>
+                        <input type="text" name="id_inspeccion" class="form-control"
+                               placeholder="Ej: IN004" maxlength="5" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Parque Inspeccionado</label>
+                        <select name="id_parque" class="form-select" required>
+                            <option value="" disabled selected>Seleccione el parque...</option>
+                            {% for p in parques %}
+                            <option value="{{ p[0] }}">{{ p[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Inspector</label>
+                        <select name="id_inspector" class="form-select" required>
+                            <option value="" disabled selected>Seleccione el inspector...</option>
+                            {% for i in inspectores %}
+                            <option value="{{ i[0] }}">{{ i[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Observaciones</label>
+                        <textarea name="observaciones" class="form-control" rows="3"
+                                  placeholder="Descripción del estado observado en campo..." required></textarea>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" name="urgente" id="checkUrgente">
+                        <label class="form-check-label fw-bold text-danger" for="checkUrgente">
+                            <i class="bi bi-exclamation-triangle me-1"></i>Requiere Intervención Urgente
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-verde fw-bold px-4">
+                        <i class="bi bi-check-circle me-1"></i>Guardar Inspección
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

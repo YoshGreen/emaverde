@@ -1,0 +1,59 @@
+============================================================
+  EMAVERDE — Sistema de Gestión de Áreas Verdes La Paz
+  Flask + PostgreSQL + PostGIS
+============================================================
+
+ANTES DE EJECUTAR:
+  1. Abre app.py y confirma/cambia tu contraseña en DB_CONFIG
+  2. Asegúrate que la base de datos se llama "Emaverde" (o cambia el nombre)
+  3. Corre el script BD_EMAVERDE.sql en tu PostgreSQL primero
+
+PASOS EN POWERSHELL (desde la carpeta del proyecto):
+------------------------------------------------------------
+Remove-Item -Recurse -Force venv
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+
+ACCESO AL SISTEMA:
+------------------------------------------------------------
+URL: http://127.0.0.1:5000
+
+Usuarios de prueba:
+  AD001 / admin123  →  Administrador (acceso total)
+  US001 / pass1     →  Inspector EMAVERDE
+  US002 / pass2     →  Equipo Mantenimiento
+
+MÓDULOS DISPONIBLES:
+------------------------------------------------------------
+  /dashboard        Panel de control con estadísticas
+  /mapa             Mapa espacial PostGIS (Leaflet.js)
+  /parques          CRUD de parques y áreas verdes
+  /territorios      Macrodistritos y distritos
+  /equipamiento     Inventario físico urbano (geometría POINT)
+  /inspecciones     Registro de inspecciones de campo
+  /ordenes          Órdenes de trabajo y mantenimiento
+  /ndvi             Monitoreo NDVI (datos ráster)
+  /analisis         Consultas espaciales avanzadas PostGIS
+  /usuarios         Gestión de personal
+
+ESTRUCTURA DE ARCHIVOS:
+------------------------------------------------------------
+emaverde/
+├── app.py
+├── requirements.txt
+├── para_ejecutar.txt
+└── templates/
+    ├── base.html
+    ├── login.html
+    ├── index.html
+    ├── mapa.html
+    ├── parques.html
+    ├── territorios.html
+    ├── equipamiento.html
+    ├── inspecciones.html
+    ├── ordenes.html
+    ├── ndvi.html
+    ├── analisis.html
+    └── usuarios.html

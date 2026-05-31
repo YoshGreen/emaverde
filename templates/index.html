@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h3><i class="bi bi-speedometer2 text-success me-2"></i>Panel de Control</h3>
+        <small class="text-muted">Estado operativo del sistema EMAVERDE · La Paz</small>
+    </div>
+    <span class="badge-sesion"><i class="bi bi-calendar3 me-1"></i>{{ now }}</span>
+</div>
+
+<!-- Tarjetas de estadísticas -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-label"><i class="bi bi-tree me-1"></i>Parques Registrados</div>
+            <div class="stat-number">{{ total_parques }}</div>
+            <small class="text-muted">Áreas verdes activas</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card" style="border-left-color:#1976D2;">
+            <div class="stat-label"><i class="bi bi-lamp me-1"></i>Equipos Operativos</div>
+            <div class="stat-number" style="color:#1976D2;">{{ equip_ok }}</div>
+            <small class="text-muted">En buen estado</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card" style="border-left-color:#f57c00;">
+            <div class="stat-label"><i class="bi bi-wrench me-1"></i>Órdenes Activas</div>
+            <div class="stat-number" style="color:#f57c00;">{{ ordenes_activas }}</div>
+            <small class="text-muted">Pendiente / En progreso</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card" style="border-left-color:#c62828;">
+            <div class="stat-label"><i class="bi bi-exclamation-triangle me-1"></i>Urgencias</div>
+            <div class="stat-number" style="color:#c62828;">{{ urgencias }}</div>
+            <small class="text-muted">Intervención requerida</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Últimas inspecciones -->
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header verde">
+                <i class="bi bi-clipboard-check me-2"></i>Últimas Inspecciones
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Parque</th>
+                            <th>Inspector</th>
+                            <th>Fecha</th>
+                            <th>Urgente</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ins in ultimas_inspecciones %}
+                        <tr>
+                            <td><small class="text-muted">{{ ins[0] }}</small></td>
+                            <td class="fw-bold small">{{ ins[1] }}</td>
+                            <td><small>{{ ins[5] }}</small></td>
+                            <td><small>{{ ins[2] }}</small></td>
+                            <td>
+                                {% if ins[4] == 1 %}
+                                    <span class="badge badge-dañado">⚠ Sí</span>
+                                {% else %}
+                                    <span class="badge badge-operativo">✓ No</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">Sin inspecciones registradas</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                <a href="/inspecciones" class="btn btn-verde btn-sm">
+                    <i class="bi bi-list-ul me-1"></i>Ver todas las inspecciones
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accesos rápidos -->
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            <div class="card-header oscuro">
+                <i class="bi bi-lightning-charge me-2"></i>Accesos Rápidos
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/mapa" class="btn btn-verde">
+                        <i class="bi bi-geo-alt-fill me-2"></i>Ver Mapa Espacial (PostGIS)
+                    </a>
+                    <a href="/parques" class="btn btn-outline-success">
+                        <i class="bi bi-tree me-2"></i>Gestionar Parques y Áreas Verdes
+                    </a>
+                    <a href="/ordenes" class="btn btn-outline-warning">
+                        <i class="bi bi-wrench me-2"></i>Órdenes de Trabajo
+                    </a>
+                    <a href="/analisis" class="btn btn-outline-primary">
+                        <i class="bi bi-graph-up me-2"></i>Análisis Espacial PostGIS
+                    </a>
+                    <a href="/ndvi" class="btn btn-outline-secondary">
+                        <i class="bi bi-moisture me-2"></i>Monitoreo NDVI (Ráster)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info del sistema -->
+        <div class="card" style="background:linear-gradient(135deg,#0d2b18,#1a5c30);border-radius:14px;">
+            <div class="card-body py-3 px-4">
+                <p class="text-white-50 small mb-2 fw-bold"><i class="bi bi-database me-1"></i>SISTEMA</p>
+                <p class="text-white small mb-1"><i class="bi bi-server me-2 text-success"></i>PostgreSQL + PostGIS</p>
+                <p class="text-white small mb-1"><i class="bi bi-globe me-2 text-success"></i>EPSG:4326 / UTM 19S</p>
+                <p class="text-white small mb-0"><i class="bi bi-person-check me-2 text-success"></i>{{ session.get('tipo','—') }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

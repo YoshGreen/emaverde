@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h3><i class="bi bi-graph-up-arrow text-success me-2"></i>Análisis Espacial PostGIS</h3>
+        <small class="text-muted">Consultas con ST_Area · ST_Transform · ST_Contains · Vistas Espaciales</small>
+    </div>
+</div>
+
+<!-- Área total -->
+<div class="row g-3 mb-3">
+    {% if area_total %}
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-label"><i class="bi bi-rulers me-1"></i>Área Verde Total La Paz</div>
+            <div class="stat-number">{{ "{:,.0f}".format(area_total[0]) if area_total[0] else '—' }}</div>
+            <div class="small text-muted">m² totales registrados</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color:#1976D2;">
+            <div class="stat-label"><i class="bi bi-aspect-ratio me-1"></i>En Hectáreas</div>
+            <div class="stat-number" style="color:#1976D2;">{{ area_total[1] if area_total[1] else '—' }}</div>
+            <div class="small text-muted">ha · Proyección UTM 19S</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 h-100 border-0 shadow-sm" style="background:linear-gradient(135deg,#0d2b18,#1a5c30);border-radius:14px;">
+            <p class="text-white-50 small mb-1 fw-bold">FUNCIÓN UTILIZADA</p>
+            <code class="text-success" style="font-size:.8rem;">ST_Area(ST_Transform(geom, 32719))</code>
+            <p class="text-white-50 small mt-2 mb-0">Reproyecta a UTM Zona 19S para cálculo métrico preciso</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+    <!-- Por macrodistrito -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header verde">
+                <i class="bi bi-map me-2"></i>Área Verde por Macrodistrito
+                <small class="text-white-50 ms-2">(ST_Area + GROUP BY)</small>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead><tr><th>Macrodistrito</th><th>Parques</th><th>m²</th><th>ha</th></tr></thead>
+                    <tbody>
+                        {% for m in por_macrodistrito %}
+                        <tr>
+                            <td class="fw-bold">{{ m[0] }}</td>
+                            <td class="text-center"><span class="badge badge-operativo">{{ m[1] }}</span></td>
+                            <td><small class="fw-bold text-success">{{ "{:,.0f}".format(m[2]) if m[2] else '—' }}</small></td>
+                            <td><small class="text-muted">{{ m[3] }}</small></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Sin datos</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Equipos dañados por macrodistrito -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header oscuro">
+                <i class="bi bi-exclamation-triangle me-2"></i>Equipos Dañados
+                <small style="color:rgba(255,255,255,0.5);" class="ms-2">(ST_Contains)</small>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead><tr><th>Macrodistrito</th><th>Equipos Dañados</th></tr></thead>
+                    <tbody>
+                        {% for e in equipos_danados %}
+                        <tr>
+                            <td class="fw-bold">{{ e[0] }}</td>
+                            <td>
+                                <span class="badge badge-dañado px-2">{{ e[1] }} equipo(s)</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="2" class="text-center text-muted py-3">Sin equipos dañados</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diagnóstico ambiental (vista) -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header" style="background:linear-gradient(135deg,#1a5c30,#2e8b57);color:white;">
+                <i class="bi bi-eye me-2"></i>Vista: Diagnóstico Ambiental
+                <small class="ms-2" style="opacity:.6;">vista_diagnostico_ambiental</small>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead><tr><th>Parque</th><th>NDVI</th><th>Estado Ecológico</th></tr></thead>
+                    <tbody>
+                        {% for d in diagnostico %}
+                        <tr>
+                            <td class="fw-bold small">{{ d[0] }}</td>
+                            <td><span class="fw-bold">{{ d[2] }}</span></td>
+                            <td>
+                                {% set salud = d[3] if d[3] else '' %}
+                                {% if 'Muy' in salud %}
+                                    <span class="badge badge-operativo px-2 small">{{ salud }}</span>
+                                {% elif 'Moderada' in salud %}
+                                    <span class="badge badge-urgente px-2 small">{{ salud }}</span>
+                                {% else %}
+                                    <span class="badge badge-dañado px-2 small">{{ salud }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Sin datos NDVI</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerta forestal -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header" style="background:linear-gradient(135deg,#7b1a1a,#c62828);color:white;">
+                <i class="bi bi-fire me-2"></i>Alerta: Parques Críticos NDVI &lt; 0.55
+                <small class="ms-2" style="opacity:.6;">vista_alerta_forestal</small>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead><tr><th>Parque</th><th>NDVI</th><th>Fecha Imagen</th></tr></thead>
+                    <tbody>
+                        {% for a in alertas_ndvi %}
+                        <tr class="table-danger">
+                            <td class="fw-bold">{{ a[0] }}</td>
+                            <td><span style="color:#c62828;font-weight:700;">{{ a[1] }}</span></td>
+                            <td><small>{{ a[2].strftime('%d/%m/%Y') if a[2] else '—' }}</small></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-success py-3">
+                            <i class="bi bi-check-circle me-1"></i>Sin parques críticos
+                        </td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

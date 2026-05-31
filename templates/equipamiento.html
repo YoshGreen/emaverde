@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h3><i class="bi bi-lamp text-success me-2"></i>Equipamiento Urbano</h3>
+        <small class="text-muted">Inventario físico con geometría <code>POINT (EPSG:4326)</code></small>
+    </div>
+    <button class="btn btn-verde" data-bs-toggle="modal" data-bs-target="#modalEquip">
+        <i class="bi bi-plus-circle me-1"></i>Nuevo Equipamiento
+    </button>
+</div>
+
+<!-- Resumen de estado -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color:#2e8b57;">
+            <div class="stat-label"><i class="bi bi-check-circle me-1"></i>Operativos</div>
+            <div class="stat-number" style="color:#2e8b57;">
+                {{ equipamiento | selectattr(2, 'equalto', 'Operativo') | list | length }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color:#c62828;">
+            <div class="stat-label"><i class="bi bi-x-circle me-1"></i>Dañados</div>
+            <div class="stat-number" style="color:#c62828;">
+                {{ equipamiento | selectattr(2, 'equalto', 'Dañado') | list | length }}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color:#1976D2;">
+            <div class="stat-label"><i class="bi bi-collection me-1"></i>Total</div>
+            <div class="stat-number" style="color:#1976D2;">{{ equipamiento | length }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla -->
+<div class="card">
+    <div class="card-header verde">
+        <i class="bi bi-list-ul me-2"></i>Inventario Completo
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tipo de Equipo</th>
+                        <th>Parque</th>
+                        <th>Estado</th>
+                        <th>Fecha Instalación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for eq in equipamiento %}
+                    <tr>
+                        <td><small class="text-muted">{{ eq[0] }}</small></td>
+                        <td class="fw-bold">{{ eq[1] }}</td>
+                        <td>{{ eq[4] }}</td>
+                        <td>
+                            {% if eq[2] == 'Operativo' %}
+                                <span class="badge badge-operativo">
+                                    <i class="bi bi-check-circle me-1"></i>{{ eq[2] }}
+                                </span>
+                            {% else %}
+                                <span class="badge badge-dañado">
+                                    <i class="bi bi-x-circle me-1"></i>{{ eq[2] }}
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ eq[3] }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="bi bi-lamp display-4 d-block mb-2"></i>
+                            No hay equipamiento registrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Equipamiento -->
+<div class="modal fade" id="modalEquip" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="/add_equipamiento" method="POST">
+                <div class="modal-header" style="background:linear-gradient(135deg,#1a5c30,#2e8b57);color:white;">
+                    <h5 class="modal-title"><i class="bi bi-lamp me-2"></i>Registrar Equipamiento Urbano</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">ID Equipamiento</label>
+                        <input type="text" name="id_equipamiento" class="form-control"
+                               placeholder="Ej: EQ011" maxlength="5" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tipo de Equipamiento</label>
+                        <select name="id_tipo_equipamiento" class="form-select" required>
+                            <option value="" disabled selected>Seleccione...</option>
+                            {% for t in tipos %}
+                            <option value="{{ t[0] }}">{{ t[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Parque</label>
+                        <select name="id_parque" class="form-select" required>
+                            <option value="" disabled selected>Seleccione...</option>
+                            {% for p in parques %}
+                            <option value="{{ p[0] }}">{{ p[1] }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Estado Operativo</label>
+                        <select name="estado_operativo" class="form-select" required>
+                            <option value="Operativo">Operativo</option>
+                            <option value="Dañado">Dañado</option>
+                        </select>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Longitud</label>
+                            <input type="number" name="longitud" class="form-control"
+                                   placeholder="-68.1338" step="any" required>
+                            <small class="text-muted">Ej: -68.1338 (La Paz)</small>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Latitud</label>
+                            <input type="number" name="latitud" class="form-control"
+                                   placeholder="-16.4961" step="any" required>
+                            <small class="text-muted">Ej: -16.4961 (La Paz)</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-verde fw-bold px-4">
+                        <i class="bi bi-check-circle me-1"></i>Registrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

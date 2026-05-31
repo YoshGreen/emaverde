@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h3><i class="bi bi-wrench text-success me-2"></i>Órdenes de Trabajo</h3>
+        <small class="text-muted">Planificación y seguimiento de mantenimiento</small>
+    </div>
+    <button class="btn btn-verde" data-bs-toggle="modal" data-bs-target="#modalOrden">
+        <i class="bi bi-plus-circle me-1"></i>Nueva Orden
+    </button>
+</div>
+
+<!-- Resumen de estados -->
+<div class="row g-3 mb-4">
+    {% set pendientes = ordenes | selectattr(5, 'equalto', 'Pendiente') | list | length %}
+    {% set en_progreso = ordenes | selectattr(5, 'equalto', 'En Progreso') | list | length %}
+    {% set completadas = ordenes | selectattr(5, 'equalto', 'Completada') | list | length %}
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color:#f57c00;">
+            <div class="stat-label"><i class="bi bi-clock me-1"></i>Pendientes</div>
+            <div class="stat-number" style="color:#f57c00;">{{ pendientes }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color:#1976D2;">
+            <div class="stat-label"><i class="bi bi-arrow-clockwise me-1"></i>En Progreso</div>
+            <div class="stat-number" style="color:#1976D2;">{{ en_progreso }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="border-left-color:#2e8b57;">
+            <div class="stat-label"><i class="bi bi-check-circle me-1"></i>Completadas</div>
+            <div class="stat-number" style="color:#2e8b57;">{{ completadas }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de órdenes -->
+<div class="card">
+    <div class="card-header verde">
+        <i class="bi bi-list-ul me-2"></i>Historial de Órdenes ({{ ordenes|length }})
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>ID Orden</th>
+                        <th>Parque</th>
+                        <th>Responsable</th>
+                        <th>Fecha Programada</th>
+                        <th>Fecha Ejecución</th>
+                        <th>Estado</th>
+                        <th>Tarea</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for or in ordenes %}
+                    <tr>
+                        <td><small class="text-muted">{{ or[0] }}</small></td>
+                        <td class="fw-bold small">{{ or[1] }}</td>
+                        <td><small>{{ or[2] }}</small></td>
+                        <td><small>{{ or[3] }}</small></td>
+                        <td>
+                            {% if or[4] %}
+                                <small class="text-success">{{ or[4] }}</small>
+                            {% else %}
+                                <small class="text-muted">—</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if or[5] == 'Completada' %}
+                                <span class="badge badge-completado">✓ Completada</span>
+                            {% elif or[5] == 'En Progreso' %}
+                                <span class="badge badge-urgente">⟳ En Progreso</span>
+                            {% else %}
+                                <span class="badge badge-pendiente">○ Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted" style="max-width:200px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                {{ or[6] or '—' }}
+                            </small>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-tools display-4 d-block mb-2"></i>
+                            No hay órdenes de trabajo registradas.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nueva Orden -->
+<div class="modal fade" id="modalOrden" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="/add_orden" method="POST">
+                <div class="modal-header" style="background:linear-gradient(135deg,#1a5c30,#2e8b57);color:white;">
+                    <h5 class="modal-title"><i class="bi bi-wrench me-2"></i>Crear Orden de Trabajo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">ID Orden</label>
+                            <input type="text" name="id_orden" class="form-control"
+                                   placeholder="Ej: OR004" maxlength="5" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">ID Detalle</label>
+                            <input type="text" name="id_detalle" class="form-control"
+                                   placeholder="Ej: DT004" maxlength="5" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold">Fecha Programada</label>
+                            <input type="date" name="fecha_programada" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Parque</label>
+                            <select name="id_parque" class="form-select" required>
+                                <option value="" disabled selected>Seleccione parque...</option>
+                                {% for p in parques %}
+                                <option value="{{ p[0] }}">{{ p[1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Obrero Responsable</label>
+                            <select name="id_obrero" class="form-select" required>
+                                <option value="" disabled selected>Seleccione obrero...</option>
+                                {% for ob in obreros %}
+                                <option value="{{ ob[0] }}">{{ ob[1] }} — {{ ob[2] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label fw-bold">Descripción de la Tarea</label>
+                            <textarea name="descripcion_tarea" class="form-control" rows="3"
+                                      placeholder="Detalle de las tareas de mantenimiento a realizar..." required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-verde fw-bold px-4">
+                        <i class="bi bi-check-circle me-1"></i>Crear Orden
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
